@@ -11,15 +11,25 @@ import java.util.List;
 @Getter
 @Setter
 @Entity
-@Table(name = "m2_categories")
+@Table(name = "categories")
 public class Category {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
     @Column(length = 30, nullable = false)
     private String name;
+
     @Column(length = 255)
     private String icon;
+
+    @ManyToOne
+    @JoinColumn(name = "parent_categories_id")
+    private Category parentCategory;
+
+    @OneToMany(mappedBy = "parentCategory")
+    private List<Category> subCategories;
 
     @OneToMany(mappedBy = "category")
     private List<Product> products;

@@ -27,7 +27,7 @@ public class ProductServiceImpl implements ProductService {
     public List<ProductResponse> getAllProducts() {
         return productRepository.findAll()
                 .stream()
-                .map(productMapper::toResponse)
+                .map(productMapper::mapProductToProductResponse)
                 .toList();
     }
 
@@ -35,31 +35,46 @@ public class ProductServiceImpl implements ProductService {
     public List<ProductResponse> getAvailableProducts(Boolean isAvailable, Integer minQuantity) {
         return productRepository.findAvailableProducts(isAvailable, minQuantity)
                 .stream()
-                .map(productMapper::toResponse)
+                .map(productMapper::mapProductToProductResponse)
                 .toList();
     }
 
     @Override
     public ProductResponse getProductById(Integer id) {
         Product product = findProductOrThrow(id);
-        return productMapper.toResponse(product);
+        return productMapper.mapProductToProductResponse(product);
     }
 
     @Override
     public ProductResponse createProduct(ProductRequest request) {
         Category category = findCategoryOrThrow(request.categoryId());
-        Product product = productMapper.toEntity(request, category);
+        Product product = productMapper.mapProductRequestToProduct(request);
+        product.setCategory(category);
+        if (product.getIsAvailable() == null) {
+            product.setIsAvailable(request.isAvailable() != null ? request.isAvailable() : true);
+        }
         Product saved = productRepository.save(product);
-        return productMapper.toResponse(saved);
+        return productMapper.mapProductToProductResponse(saved);
     }
 
     @Override
     public ProductResponse updateProduct(Integer id, ProductRequest request) {
         Product product = findProductOrThrow(id);
         Category category = findCategoryOrThrow(request.categoryId());
-        productMapper.updateEntity(product, request, category);
+
+        product.setName(request.name());
+        product.setSkuCode(request.skuCode());
+        product.setDescription(request.description());
+        product.setPriceOut(request.priceOut());
+        product.setAlertQuantity(request.alertQuantity());
+        product.setUnitOfMeasure(request.unitOfMeasure());
+        if (request.isAvailable() != null) {
+            product.setIsAvailable(request.isAvailable());
+        }
+        product.setCategory(category);
+
         Product updated = productRepository.save(product);
-        return productMapper.toResponse(updated);
+        return productMapper.mapProductToProductResponse(updated);
     }
 
     @Override

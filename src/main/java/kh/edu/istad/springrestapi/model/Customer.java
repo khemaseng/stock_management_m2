@@ -11,7 +11,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @Entity
-@Table(name="m2_customers")
+@Table(name="customers")
 public class Customer {
     @Id
     private UUID id;

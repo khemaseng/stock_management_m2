@@ -11,11 +11,12 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
 
     @Query("""
             SELECT p
-            FROM Product AS p
-            WHERE p.isAvailable = :isAvailable AND p.quantity > :quantity
+            FROM Product p
+            WHERE (:isAvailable IS NULL OR p.isAvailable = :isAvailable)
+              AND (:minQuantity IS NULL OR p.alertQuantity >= :minQuantity)
             """)
     List<Product> findAvailableProducts(
             @Param("isAvailable") Boolean isAvailable,
-            @Param("quantity") Integer quantity
+            @Param("minQuantity") Integer minQuantity
     );
 }

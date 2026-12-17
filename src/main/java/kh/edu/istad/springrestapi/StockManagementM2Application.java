@@ -6,10 +6,10 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport;
 
 @EnableSpringDataWebSupport(pageSerializationMode = EnableSpringDataWebSupport.PageSerializationMode.VIA_DTO)
 @SpringBootApplication
-public class SpringRestapiApplication {
+public class StockManagementM2Application {
 
     public static void main(String[] args) {
-        SpringApplication.run(SpringRestapiApplication.class, args);
+        SpringApplication.run(StockManagementM2Application.class, args);
     }
 
 }

@@ -32,32 +32,35 @@ public class CategoryServiceImpl implements CategoryService {
         Sort sort = Sort.by(sortDirection, sortField);
         return categoryRepository.filterCategories(filterName, sort)
                 .stream()
-                .map(categoryMapper::toResponse)
+                .map(categoryMapper::mapCategoryToCategoryResponse)
                 .toList();
     }
 
     @Override
     public CategoryResponse getCategoryById(Integer id) {
         Category category = findCategoryOrThrow(id);
-        return categoryMapper.toResponse(category);
+        return categoryMapper.mapCategoryToCategoryResponse(category);
     }
 
     @Override
     public CategoryResponse createCategory(CategoryRequest request) {
-        Category category = categoryMapper.toEntity(request);
+        Category category = categoryMapper.mapCategoryRequestToCategory(request);
         if (category.getIcon() == null || category.getIcon().isBlank()) {
             category.setIcon("default.png");
         }
         Category saved = categoryRepository.save(category);
-        return categoryMapper.toResponse(saved);
+        return categoryMapper.mapCategoryToCategoryResponse(saved);
     }
 
     @Override
     public CategoryResponse updateCategory(Integer id, CategoryRequest request) {
         Category category = findCategoryOrThrow(id);
-        categoryMapper.updateEntity(category, request);
+        category.setName(request.name());
+        if (request.icon() != null && !request.icon().isBlank()) {
+            category.setIcon(request.icon());
+        }
         Category updated = categoryRepository.save(category);
-        return categoryMapper.toResponse(updated);
+        return categoryMapper.mapCategoryToCategoryResponse(updated);
     }
 
     @Override

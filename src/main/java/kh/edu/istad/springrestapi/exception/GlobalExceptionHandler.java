@@ -20,50 +20,88 @@ import java.util.Map;
 @Slf4j
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail handleValidationException(MethodArgumentNotValidException e) {
-        List> errorAttributes = new ArrayList<>();
-        e.getFieldErrors().forEach(fieldError -> {
+    @ExceptionHandler({MethodArgumentNotValidException.class})
+    public ProblemDetail handleValidationException(
+            MethodArgumentNotValidException e
+    ){
+        List<Map<String, Object>> errors = new ArrayList<>();
+        e.getFieldErrors().forEach((error)->{
             Map<String, Object> map = new HashMap<>();
-            map.put("field", fieldError.getField());
-            map.put("reason", fieldError.getDefaultMessage());
+            map.put("field", error.getField());
+            map.put("message", error.getDefaultMessage());
+
             errors.add(map);
         });
 
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
                 e.getStatusCode(),
-                "Request content is invalid!"
+                "Request content is invalid"
         );
-        pd.setProperty("errors", errors);
-
-        return pd;
+        problemDetail.setProperty("errors", errors);
+        return problemDetail;
     }
 
     @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<RestErrorResponse<String>> handleResponseStatusException(ResponseStatusException e) {
-        log.error("ResponseStatusException: {}", e.getMessage());
+    public ResponseEntity<?> handleResponseStatusException(
+            ResponseStatusException ex)
+    {
 
-        RestErrorResponse<String> response = RestErrorResponse.<String>builder()
+        RestErrorResponse<?> response = RestErrorResponse.builder()
                 .message("Business logic error, please check")
-                .status(e.getStatusCode().value())
+                .status(ex.getStatusCode().value())
                 .timestamp(LocalDateTime.now())
-                .details(e.getReason())
+                .details(ex.getReason())
                 .build();
 
-        return ResponseEntity.status(e.getStatusCode()).body(response);
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<RestErrorResponse<String>> handleIllegalArgumentException(IllegalArgumentException e) {
-        log.error("IllegalArgumentException: {}", e.getMessage());
-
-        RestErrorResponse<String> response = RestErrorResponse.<String>builder()
-                .message("Invalid request argument")
-                .status(HttpStatus.BAD_REQUEST.value())
-                .timestamp(LocalDateTime.now())
-                .details(e.getMessage())
-                .build();
-
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        return ResponseEntity.status(ex.getStatusCode()).body(response);
     }
 }
+//public class GlobalExceptionHandler {
+//
+//    @ExceptionHandler(MethodArgumentNotValidException.class)
+//    public ProblemDetail handleValidationException(MethodArgumentNotValidException e) {
+//        List> errorAttributes = new ArrayList<>();
+//        e.getFieldErrors().forEach(fieldError -> {
+//            Map<String, Object> map = new HashMap<>();
+//            map.put("field", fieldError.getField());
+//            map.put("reason", fieldError.getDefaultMessage());
+//            errors.add(map);
+//        });
+//
+//        ProblemDetail pd = ProblemDetail.forStatusAndDetail(
+//                e.getStatusCode(),
+//                "Request content is invalid!"
+//        );
+//        pd.setProperty("errors", errors);
+//
+//        return pd;
+//    }
+//
+//    @ExceptionHandler(ResponseStatusException.class)
+//    public ResponseEntity<RestErrorResponse<String>> handleResponseStatusException(ResponseStatusException e) {
+//        log.error("ResponseStatusException: {}", e.getMessage());
+//
+//        RestErrorResponse<String> response = RestErrorResponse.<String>builder()
+//                .message("Business logic error, please check")
+//                .status(e.getStatusCode().value())
+//                .timestamp(LocalDateTime.now())
+//                .details(e.getReason())
+//                .build();
+//
+//        return ResponseEntity.status(e.getStatusCode()).body(response);
+//    }
+//
+//    @ExceptionHandler(IllegalArgumentException.class)
+//    public ResponseEntity<RestErrorResponse<String>> handleIllegalArgumentException(IllegalArgumentException e) {
+//        log.error("IllegalArgumentException: {}", e.getMessage());
+//
+//        RestErrorResponse<String> response = RestErrorResponse.<String>builder()
+//                .message("Invalid request argument")
+//                .status(HttpStatus.BAD_REQUEST.value())
+//                .timestamp(LocalDateTime.now())
+//                .details(e.getMessage())
+//                .build();
+//
+//        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+//    }
+//}

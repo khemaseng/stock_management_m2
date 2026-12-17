@@ -1,4 +1,3 @@
-
 package kh.edu.istad.springrestapi.model;
 
 import jakarta.persistence.*;

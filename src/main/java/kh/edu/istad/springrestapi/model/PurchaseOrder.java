@@ -1,4 +1,3 @@
-
 package kh.edu.istad.springrestapi.model;
 
 import jakarta.persistence.*;
@@ -25,8 +24,9 @@ public class PurchaseOrder {
     @Column(nullable = false, unique = true, length = 50)
     private String orderNumber;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private String status;
+    private PurchaseOrderStatus status;
 
     @Column(nullable = false)
     private BigDecimal totalAmount;
